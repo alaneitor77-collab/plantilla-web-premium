@@ -23,8 +23,14 @@ const wa = site.contact.whatsapp;
       <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" name="email" autocomplete="email" required /></div>
       <div class="field"><label for="c-tel">Teléfono <span>(opcional)</span></label><input id="c-tel" type="tel" name="telefono" autocomplete="tel" /></div>
       <div class="field"><label for="c-msg">Mensaje</label><textarea id="c-msg" name="mensaje" rows="4"></textarea></div>
-      <label class="check"><input type="checkbox" name="privacidad" required /> <span>Acepto la <a href="/aviso-legal/">política de privacidad</a>.</span></label>
+      <label class="check"><input type="checkbox" name="privacidad" required /> <span>He leído y acepto la <a href="/privacidad/">política de privacidad</a>.</span></label>
+      <input type="hidden" name="referrer" value={Astro.url.pathname} />
       <button class="btn" type="submit">Enviar</button>
+      <p class="rgpd">
+        <strong>Responsable:</strong> {site.legal.holder}. <strong>Finalidad:</strong> responder a tu consulta.
+        <strong>Derechos:</strong> acceso, rectificación, supresión y otros, en {site.legal.email}.
+        Más información en la <a href="/privacidad/">política de privacidad</a>.
+      </p>
     </form>
   </div>
 </section>
@@ -44,5 +50,7 @@ const wa = site.contact.whatsapp;
   .check { display: flex; gap: 0.6rem; align-items: center; text-transform: none; letter-spacing: 0; }
   .check input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
   .check span { color: var(--ink-soft); }
+  .rgpd { font-size: 0.75rem; line-height: 1.5; color: var(--muted); margin: 0; }
+  .rgpd strong { color: var(--ink-soft); font-weight: 500; }
   button { background: none; color: var(--ink); cursor: pointer; justify-self: start; }
 </style>

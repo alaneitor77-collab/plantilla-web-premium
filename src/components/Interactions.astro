@@ -1,0 +1,74 @@
+---
+/**
+ * Microinteracciones: transición entre páginas, cursor propio y botones magnéticos.
+ * Se activan en site.features. Todo se desactiva con «reducir movimiento» y en pantallas táctiles.
+ */
+import { site } from '../config/site';
+const f = site.features;
+---
+{f.cursor && <div class="cursor" aria-hidden="true"><span></span></div>}
+
+<script is:inline define:vars={{ cursor: f.cursor, magnetic: f.magneticButtons }}>
+  (function () {
+    var fine = matchMedia('(pointer: fine)').matches;
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || reduce) return;
+
+    if (cursor) {
+      var el = document.querySelector('.cursor');
+      var x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+      document.documentElement.classList.add('has-cursor');
+      addEventListener('mousemove', function (e) { x = e.clientX; y = e.clientY; el.classList.add('is-on'); }, { passive: true });
+      document.addEventListener('mouseleave', function () { el.classList.remove('is-on'); });
+      document.addEventListener('mouseover', function (e) {
+        el.classList.toggle('is-hover', !!e.target.closest('a, button, summary, [data-cursor]'));
+      });
+      (function loop() {
+        cx += (x - cx) * 0.2; cy += (y - cy) * 0.2;
+        el.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    if (magnetic) {
+      document.querySelectorAll('.btn').forEach(function (b) {
+        b.addEventListener('mousemove', function (e) {
+          var r = b.getBoundingClientRect();
+          var dx = (e.clientX - r.left - r.width / 2) * 0.25;
+          var dy = (e.clientY - r.top - r.height / 2) * 0.35;
+          b.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        });
+        b.addEventListener('mouseleave', function () { b.style.transform = ''; });
+      });
+    }
+  })();
+</script>
+
+<style is:global>
+  /* Transición entre páginas: fundido con leve desplazamiento; la cabecera se queda fija */
+  .header { view-transition-name: cabecera; }
+  ::view-transition-old(root) { animation: vt-out 0.35s var(--ease) both; }
+  ::view-transition-new(root) { animation: vt-in 0.6s var(--ease) both; }
+  @keyframes vt-out { to { opacity: 0; transform: translateY(-12px); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  }
+
+  .btn { transition: background 0.4s var(--ease), color 0.4s var(--ease), transform 0.5s var(--ease); }
+
+  /* Subrayado animado en enlaces de navegación */
+  .header nav a, .footer a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.45s var(--ease); text-decoration: none; }
+  .header nav a:hover, .footer a:hover, .header nav a[aria-current='page'] { background-size: 100% 1px; }
+
+  /* Cursor propio */
+  .cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; mix-blend-mode: difference; }
+  .cursor span {
+    display: block; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: #fff; opacity: 0; transition: opacity 0.3s, transform 0.4s var(--ease);
+  }
+  .cursor.is-on span { opacity: 1; }
+  .cursor.is-hover span { transform: scale(3.5); }
+  .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
+  .has-cursor input, .has-cursor textarea { cursor: text; }
+</style>

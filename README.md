@@ -17,6 +17,19 @@ Base para webs y landings de alto nivel: **scroll cinematográfico con canvas**,
 6. **Páginas:** edita `src/pages/index.astro`. Borra la escena demo (`public/frames/demo/`) y el artículo de ejemplo.
 7. **Publicar:** en Netlify, *Add new site → Import from GitHub* → este repo. Lee `netlify.toml` solo. Cada push a `main` publica.
 8. **Dominio:** ver la sección de abajo y la capa 4 de `docs/GUIA-SEO.md`.
+9. **Antes de entregar:** `docs/LANZAMIENTO.md` de principio a fin.
+
+## Módulos incluidos
+
+| Módulo | Cómo se activa | Guía |
+| --- | --- | --- |
+| **Legal RGPD/LSSI** (aviso legal, privacidad, cookies, primera capa en el formulario) | Rellenar `site.legal` | revisar con un profesional |
+| **Analítica** Plausible / Umami (sin cookies) o GA4 (con banner automático) | `site.analytics.provider` | eventos de conversión incluidos |
+| **Contactos** → Google Sheets + respuesta automática + CRM | Variables de entorno en Netlify | `docs/CONTACTOS.md` |
+| **Microinteracciones** (transiciones entre páginas, cursor, botones magnéticos) | `site.features` | — |
+| **Panel para el cliente** (Sveltia CMS en `/admin/`) | `public/admin/config.yml` | `docs/CMS.md` |
+| **Checklist de lanzamiento** (foto, copy, móvil 4G real…) | — | `docs/LANZAMIENTO.md` |
+| **Mantenimiento mensual** + plantilla de informe | — | `docs/MANTENIMIENTO.md` |
 
 ## Blog
 

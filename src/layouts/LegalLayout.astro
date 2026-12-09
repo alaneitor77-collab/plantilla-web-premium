@@ -1,0 +1,35 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { site } from '../config/site';
+import { formatDate } from '../scripts/blog';
+export interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const links = [
+  { href: '/aviso-legal/', label: 'Aviso legal' },
+  { href: '/privacidad/', label: 'Privacidad' },
+  { href: '/cookies/', label: 'Cookies' },
+];
+---
+<BaseLayout title={title} description={description} smooth={false}>
+  <section class="legal wrap">
+    <nav aria-label="Textos legales" class="legal__nav">
+      {links.map((l) => <a href={l.href} aria-current={Astro.url.pathname === l.href ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <h1>{title}</h1>
+    <p class="legal__date">Última actualización: {formatDate(new Date(site.legal.updated))}</p>
+    <div class="legal__body"><slot /></div>
+  </section>
+</BaseLayout>
+<style>
+  .legal { padding-block: calc(var(--space-l) + 2rem) var(--space-l); }
+  .legal__nav { display: flex; gap: 1.5rem; font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: var(--space-m); }
+  .legal__nav a { text-decoration: none; color: var(--ink-soft); }
+  .legal__nav a[aria-current='page'] { color: var(--accent); }
+  .legal h1 { font-size: var(--step-4); }
+  .legal__date { color: var(--muted); font-size: var(--step--1); }
+  .legal__body { max-width: var(--measure); margin-top: var(--space-m); }
+  .legal__body :global(h2) { font-size: var(--step-2); margin-top: 1.8em; }
+  .legal__body :global(p), .legal__body :global(li) { color: var(--ink-soft); }
+  .legal__body :global(table) { width: 100%; border-collapse: collapse; font-size: 0.9em; display: block; overflow-x: auto; }
+  .legal__body :global(th), .legal__body :global(td) { text-align: left; padding: 0.6em 0.8em; border-bottom: 1px solid var(--line); vertical-align: top; }
+</style>

@@ -1,0 +1,35 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { site } from '../config/site';
+const a = site.analytics.provider;
+const needsConsent = a === 'ga4';
+---
+<LegalLayout title="Política de cookies" description={`Qué cookies usa ${site.name} y cómo gestionarlas.`}>
+  <p>Una cookie es un pequeño archivo que un sitio web guarda en tu navegador. Esta política se ajusta al artículo 22.2 de la LSSI-CE y a la Guía sobre el uso de las cookies de la AEPD.</p>
+
+  {needsConsent ? (
+    <>
+      <h2>Cookies que usamos</h2>
+      <table>
+        <thead><tr><th>Cookie</th><th>Titular</th><th>Finalidad</th><th>Duración</th></tr></thead>
+        <tbody>
+          <tr><td><code>cookie-consent</code> (almacenamiento local)</td><td>Propia</td><td>Recordar tu elección sobre cookies. Técnica, exenta de consentimiento.</td><td>12 meses</td></tr>
+          <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google (Analytics)</td><td>Estadísticas: distinguir usuarios y sesiones de forma seudónima</td><td>Hasta 2 años</td></tr>
+        </tbody>
+      </table>
+      <p>Las cookies de analítica <strong>solo se instalan si las aceptas</strong> en el aviso. Puedes cambiar de opinión cuando quieras:</p>
+      <p><button type="button" class="btn" data-cookie-settings>Configurar cookies</button></p>
+    </>
+  ) : (
+    <>
+      <h2>Esta web no usa cookies de seguimiento</h2>
+      <p>No instalamos cookies publicitarias ni de análisis. {a !== 'none' && 'Las estadísticas de visitas se miden sin cookies y de forma anónima, por lo que no requieren tu consentimiento.'} Solo podrían usarse cookies técnicas imprescindibles para el funcionamiento del sitio, exentas de consentimiento.</p>
+    </>
+  )}
+
+  <h2>Cómo desactivar las cookies en tu navegador</h2>
+  <p>Puedes bloquear o eliminar las cookies desde la configuración de tu navegador: Chrome, Safari, Firefox o Edge, en el apartado de Privacidad y seguridad.</p>
+
+  <h2>Cambios</h2>
+  <p>Si cambiamos las cookies que usamos, actualizaremos esta política y, cuando haga falta, volveremos a pedir tu consentimiento.</p>
+</LegalLayout>

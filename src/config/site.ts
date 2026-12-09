@@ -61,6 +61,46 @@ export const site = {
     description: 'Artículos y guías prácticas.',
     postsPerPage: 12,
   },
+  /**
+   * LEGAL (RGPD + LSSI-CE). Alimenta /aviso-legal/, /privacidad/ y /cookies/.
+   * Textos orientativos: que los revise un profesional antes de publicar.
+   */
+  legal: {
+    holder: '[Nombre y apellidos o razón social]',
+    nif: '[NIF/CIF]',
+    address: '[Dirección completa]',
+    email: 'privacidad@ejemplo.com',
+    /** Solo sociedades: «Inscrita en el Registro Mercantil de …, tomo …, folio …, hoja …». */
+    registry: '',
+    /** Delegado de Protección de Datos, si lo hay. */
+    dpo: '',
+    /** Proveedores que tratan datos (encargados del tratamiento). */
+    processors: [
+      'Netlify, Inc. (alojamiento web y formularios, EE. UU., con cláusulas contractuales tipo de la UE)',
+    ] as string[],
+    /** Plazo de conservación de los datos del formulario. */
+    retention: 'el tiempo necesario para atender tu consulta y, como máximo, 2 años desde el último contacto',
+    updated: '2026-12-09',
+  },
+  /**
+   * ANALÍTICA. 'plausible' o 'umami' → sin cookies, sin banner.
+   * 'ga4' → activa automáticamente el banner de cookies (Consent Mode v2: no mide hasta que aceptan).
+   */
+  analytics: {
+    provider: 'none' as 'none' | 'plausible' | 'umami' | 'ga4',
+    plausible: { domain: '', src: 'https://plausible.io/js/script.tagged-events.outbound-links.js' },
+    umami: { websiteId: '', src: 'https://cloud.umami.is/script.js' },
+    ga4: { id: '' }, // G-XXXXXXX
+  },
+  /** Detalles de interacción (todo respeta «reducir movimiento»). */
+  features: {
+    /** Transiciones suaves entre páginas (View Transitions nativas, sin JS). */
+    pageTransitions: true,
+    /** Cursor personalizado en escritorio. */
+    cursor: false,
+    /** Botones .btn que se acercan al puntero. */
+    magneticButtons: true,
+  },
   /** Navegación principal */
   nav: [
     { label: 'Inicio', href: '/' },

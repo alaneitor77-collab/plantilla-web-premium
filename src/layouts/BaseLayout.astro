@@ -3,6 +3,8 @@ import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import Interactions from '../components/Interactions.astro';
 import { site } from '../config/site';
 import type { Props as SEOProps } from '../components/SEO.astro';
 // Precarga de las fuentes principales (evita la cadena HTML → CSS → fuente y mejora el LCP)
@@ -31,6 +33,7 @@ const { grain = true, smooth = true, ...seo } = Astro.props;
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <SEO {...seo} />
     <slot name="head" />
+    {site.features.pageTransitions && <style is:global>@view-transition { navigation: auto; }</style>}
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body class:list={{ grain }}>
@@ -40,6 +43,8 @@ const { grain = true, smooth = true, ...seo } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <Analytics />
+    <Interactions />
     <script>
       import { initMotion } from '../scripts/motion';
       initMotion();

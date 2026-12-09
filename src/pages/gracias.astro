@@ -8,5 +8,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="lead">Hemos recibido tu mensaje. Si es urgente, escríbenos por WhatsApp.</p>
     <p><a class="btn" href="/">Volver al inicio</a></p>
   </section>
+  <script is:inline>
+    // Conversión: solo si viene del formulario (evita contar recargas o visitas directas)
+    if (document.referrer && new URL(document.referrer).host === location.host && !sessionStorage.getItem('contacto-contado')) {
+      sessionStorage.setItem('contacto-contado', '1');
+      addEventListener('load', function () { window.track && window.track('Contacto'); });
+    }
+  </script>
 </BaseLayout>
 <style>.ok { min-height: 80vh; display: grid; align-content: center; padding-block: var(--space-xl); } .ok h1 { font-size: var(--step-4); max-width: 16ch; }</style>

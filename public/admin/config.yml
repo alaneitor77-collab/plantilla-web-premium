@@ -1,0 +1,69 @@
+# Panel de contenidos (Sveltia CMS) → https://TU-DOMINIO/admin/
+# Cada cambio que guarde el cliente es un commit en GitHub y Netlify publica solo.
+# Configuración inicial: docs/CMS.md
+
+backend:
+  name: github
+  repo: alaneitor77-collab/NOMBRE-DEL-REPO   # ← cambiar en cada web
+  branch: main
+  # Inicio de sesión con GitHub a través de Netlify (OAuth). Ver docs/CMS.md.
+  commit_messages:
+    create: 'Nuevo artículo: {{slug}}'
+    update: 'Editar artículo: {{slug}}'
+    delete: 'Borrar artículo: {{slug}}'
+    uploadMedia: 'Subir imagen: {{path}}'
+    deleteMedia: 'Borrar imagen: {{path}}'
+
+site_url: https://plantilla-web-premium.netlify.app
+display_url: https://plantilla-web-premium.netlify.app
+app_title: Panel de contenidos
+
+media_folder: src/assets/blog
+public_folder: ../../assets/blog
+
+collections:
+  - name: blog
+    label: Blog
+    label_singular: Artículo
+    folder: src/content/blog
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    sortable_fields: [pubDate, title]
+    summary: '{{title}} · {{pubDate | date("DD/MM/YYYY")}}{{draft | ternary(" · BORRADOR", "")}}'
+    preview_path: blog/{{slug}}/
+    fields:
+      - name: title
+        label: Título
+        hint: Unos 60 caracteres, con la búsqueda principal al principio.
+        widget: string
+      - name: description
+        label: Descripción para Google
+        hint: Entre 120 y 160 caracteres. Es el texto que sale bajo el título en Google.
+        widget: text
+      - { name: keyword, label: Búsqueda principal, widget: string, required: false }
+      - { name: pubDate, label: Fecha de publicación, widget: datetime, time_format: false, format: YYYY-MM-DD, date_format: DD/MM/YYYY }
+      - { name: updatedDate, label: Fecha de actualización, widget: datetime, time_format: false, format: YYYY-MM-DD, date_format: DD/MM/YYYY, required: false }
+      - { name: cover, label: Portada, widget: image, required: false }
+      - name: coverAlt
+        label: Descripción de la portada
+        hint: Qué se ve en la imagen. Ayuda a Google y a personas ciegas.
+        widget: string
+        required: false
+      - { name: category, label: Categoría, widget: string, default: General }
+      - { name: tags, label: Etiquetas, widget: list, required: false }
+      - { name: author, label: Autor, widget: string, required: false }
+      - name: draft
+        label: Borrador
+        hint: Mientras esté activado, el artículo no se publica.
+        widget: boolean
+        default: true
+      - name: faqs
+        label: Preguntas frecuentes
+        widget: list
+        required: false
+        fields:
+          - { name: q, label: Pregunta, widget: string }
+          - { name: a, label: Respuesta, widget: text }
+      - { name: body, label: Texto, widget: markdown }
