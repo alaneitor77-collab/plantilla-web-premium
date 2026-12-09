@@ -16,7 +16,9 @@ export default async (req) => {
     fecha: payload?.created_at ?? new Date().toISOString(),
     nombre: d.nombre ?? '',
     email: d.email ?? '',
-    telefono: d.telefono ?? '',
+    telefono: [d.prefijo, d.telefono].filter(Boolean).join(' ').trim(),
+    canal: d.canal ?? '',
+    franja: d.franja ?? '',
     mensaje: d.mensaje ?? '',
     pagina: d.referrer ?? payload?.site_url ?? '',
   };

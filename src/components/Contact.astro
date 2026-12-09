@@ -7,6 +7,11 @@ import { site } from '../config/site';
 export interface Props { title?: string; text?: string }
 const { title = 'Hablemos', text = 'Cuéntanos qué necesitas y te respondemos en menos de 24 horas.' } = Astro.props;
 const wa = site.contact.whatsapp;
+const prefixes = [
+  { v: '+34', l: '🇪🇸 +34' }, { v: '+971', l: '🇦🇪 +971' }, { v: '+33', l: '🇫🇷 +33' }, { v: '+44', l: '🇬🇧 +44' },
+  { v: '+49', l: '🇩🇪 +49' }, { v: '+39', l: '🇮🇹 +39' }, { v: '+351', l: '🇵🇹 +351' }, { v: '+1', l: '🇺🇸 +1' },
+  { v: '+52', l: '🇲🇽 +52' }, { v: '+54', l: '🇦🇷 +54' }, { v: '+57', l: '🇨🇴 +57' }, { v: '', l: 'Otro' },
+];
 ---
 <section class="contact section" id="contacto" aria-labelledby="contacto-title">
   <div class="wrap contact__grid">
@@ -21,13 +26,34 @@ const wa = site.contact.whatsapp;
       <p class="sr-only"><label>No rellenar: <input name="empresa-web" tabindex="-1" autocomplete="off" /></label></p>
       <div class="field"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" autocomplete="name" required /></div>
       <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" name="email" autocomplete="email" required /></div>
-      <div class="field"><label for="c-tel">Teléfono <span>(opcional)</span></label><input id="c-tel" type="tel" name="telefono" autocomplete="tel" /></div>
+      <div class="field">
+        <label for="c-tel">Teléfono</label>
+        <div class="tel">
+          <select name="prefijo" aria-label="Prefijo internacional" autocomplete="tel-country-code">
+            {prefixes.map((p) => <option value={p.v} selected={p.v === '+34'}>{p.l}</option>)}
+          </select>
+          <input id="c-tel" type="tel" name="telefono" autocomplete="tel-national" inputmode="tel" pattern="[0-9 ]{6,15}" required />
+        </div>
+      </div>
+      <fieldset class="field chips">
+        <legend>¿Cómo prefieres que te contactemos?</legend>
+        {['WhatsApp', 'Llamada', 'Email'].map((c) => (
+          <label><input type="radio" name="canal" value={c} checked={c === 'WhatsApp'} /><span>{c}</span></label>
+        ))}
+      </fieldset>
+      <div class="field">
+        <label for="c-franja">Mejor momento <span>(opcional)</span></label>
+        <select id="c-franja" name="franja">
+          <option value="">Cualquiera</option>
+          <option>Mañana</option><option>Mediodía</option><option>Tarde</option>
+        </select>
+      </div>
       <div class="field"><label for="c-msg">Mensaje</label><textarea id="c-msg" name="mensaje" rows="4"></textarea></div>
       <label class="check"><input type="checkbox" name="privacidad" required /> <span>He leído y acepto la <a href="/privacidad/">política de privacidad</a>.</span></label>
       <input type="hidden" name="referrer" value={Astro.url.pathname} />
       <button class="btn" type="submit">Enviar</button>
       <p class="rgpd">
-        <strong>Responsable:</strong> {site.legal.holder}. <strong>Finalidad:</strong> responder a tu consulta.
+        <strong>Responsable:</strong> {site.legal.holder}. <strong>Finalidad:</strong> responder a tu consulta.{" "}
         <strong>Derechos:</strong> acceso, rectificación, supresión y otros, en {site.legal.email}.
         Más información en la <a href="/privacidad/">política de privacidad</a>.
       </p>
@@ -42,6 +68,17 @@ const wa = site.contact.whatsapp;
   .field { display: grid; gap: 0.4rem; }
   label { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
   label span { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .tel { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; }
+  select { font: inherit; color: var(--ink); background: var(--bg); border: 0; border-bottom: 1px solid var(--line); padding: 0.7rem 0; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.6rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .chips legend { width: 100%; }
+  .chips label { text-transform: none; letter-spacing: 0; cursor: pointer; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips span { display: inline-block; padding: 0.55em 1.1em; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); transition: all 0.3s var(--ease); }
+  .chips input:checked + span { border-color: var(--accent); color: var(--ink); background: rgb(201 169 106 / 0.12); }
+  .chips input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
   input, textarea {
     font: inherit; color: var(--ink); background: transparent;
     border: 0; border-bottom: 1px solid var(--line); padding: 0.7rem 0; border-radius: 0;

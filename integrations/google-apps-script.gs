@@ -28,12 +28,14 @@ function doPost(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(CONFIG.sheetName) || ss.insertSheet(CONFIG.sheetName);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Fecha', 'Nombre', 'Email', 'Teléfono', 'Mensaje', 'Formulario', 'Página', 'Estado']);
+    sheet.appendRow(['Fecha', 'Nombre', 'Email', 'Teléfono', 'Canal preferido', 'Mejor momento', 'Mensaje', 'Formulario', 'Página', 'Estado']);
     sheet.setFrozenRows(1);
   }
-  sheet.appendRow([new Date(data.fecha || Date.now()), data.nombre, data.email, data.telefono, data.mensaje, data.form, data.pagina, 'Nuevo']);
+  sheet.appendRow([new Date(data.fecha || Date.now()), data.nombre, data.email, data.telefono, data.canal, data.franja, data.mensaje, data.form, data.pagina, 'Nuevo']);
 
   const nombre = String(data.nombre || '').split(' ')[0];
+  const via = { WhatsApp: 'por WhatsApp', Llamada: 'por teléfono', Email: 'por email' }[data.canal] || '';
+  const cuando = data.franja ? ' (' + String(data.franja).toLowerCase() + ')' : '';
   if (CONFIG.autoReply && data.email) {
     MailApp.sendEmail({
       to: data.email,
@@ -43,7 +45,7 @@ function doPost(e) {
       htmlBody:
         '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.6;color:#1a1a1a;max-width:520px">' +
         '<p>Hola' + (nombre ? ' ' + escape_(nombre) : '') + ',</p>' +
-        '<p>Gracias por escribirnos. Hemos recibido tu mensaje y te responderemos personalmente en menos de 24 horas laborables.</p>' +
+        '<p>Gracias por escribirnos. Hemos recibido tu mensaje y te contactaremos personalmente' + (via ? ' ' + via + escape_(cuando) : '') + ' en menos de 24 horas laborables.</p>' +
         '<p>Si es urgente, responde directamente a este correo.</p>' +
         '<p>Un saludo,<br>' + escape_(CONFIG.fromName) + '</p>' +
         '</div>',
