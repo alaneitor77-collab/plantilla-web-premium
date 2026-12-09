@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { site } from '../../config/site';
+import { breadcrumbSchema } from '../../scripts/schema';
+import { getPosts, formatDate } from '../../scripts/blog';
+
+const posts = await getPosts();
+const crumbs = [{ name: 'Inicio', href: '/' }, { name: site.blog.title, href: '/blog/' }];
+---
+<BaseLayout title={site.blog.title} description={site.blog.description} schema={[breadcrumbSchema(crumbs)]}>
+  <section class="blog wrap">
+    <Breadcrumbs items={crumbs} />
+    <h1>{site.blog.title}</h1>
+    <p class="lead">{site.blog.description}</p>
+
+    {posts.length === 0 && <p>Pronto, los primeros artículos.</p>}
+    <ul class="blog__list">
+      {posts.map((p, i) => (
+        <li class:list={{ featured: i === 0 }} data-reveal>
+          <a href={`/blog/${p.id}/`}>
+            {p.data.cover && (
+              <Image src={p.data.cover} alt="" widths={[480, 800, 1200]} sizes={i === 0 ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 33vw, 100vw'} loading={i === 0 ? 'eager' : 'lazy'} />
+            )}
+            <span class="eyebrow">{p.data.category} · <time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time></span>
+            <h2>{p.data.title}</h2>
+            <p>{p.data.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+<style>
+  .blog { padding-block: calc(var(--space-l) + 2rem) var(--space-l); }
+  .blog :global(.crumbs) { margin-bottom: var(--space-m); }
+  .blog h1 { font-size: var(--step-5); }
+  .blog__list { list-style: none; padding: 0; margin: var(--space-l) 0 0; display: grid; gap: var(--space-m) var(--space-s); }
+  @media (min-width: 900px) {
+    .blog__list { grid-template-columns: repeat(3, 1fr); }
+    .featured { grid-column: 1 / -1; }
+    .featured a { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0 var(--space-m); align-items: end; }
+    .featured :global(img) { grid-row: span 4; }
+    .featured h2 { font-size: var(--step-3); }
+  }
+  .blog__list a { display: block; text-decoration: none; }
+  .blog__list :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 1.2rem; transition: opacity 0.4s; }
+  .blog__list a:hover :global(img) { opacity: 0.85; }
+  .blog__list h2 { font-size: var(--step-2); margin-bottom: 0.4em; }
+  .blog__list .eyebrow { display: block; margin-bottom: 0.8em; }
+  .blog__list p { color: var(--ink-soft); }
+</style>

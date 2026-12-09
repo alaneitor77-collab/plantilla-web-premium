@@ -1,0 +1,114 @@
+---
+/**
+ * HOME DE DEMOSTRACIÓN. Sustituye textos, escenas y secciones por los de cada proyecto.
+ * Reglas SEO que ya cumple y conviene mantener:
+ *  - Un solo <h1>, con la búsqueda principal.
+ *  - Todo el texto importante es HTML real (no está en el vídeo).
+ *  - La primera escena lleva `priority` (su póster es el LCP).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScrollSequence from '../components/ScrollSequence.astro';
+import FAQ from '../components/FAQ.astro';
+import Contact from '../components/Contact.astro';
+import { getPosts, formatDate } from '../scripts/blog';
+
+const faqs = [
+  { q: 'Pregunta real que hace tu cliente antes de contratarte', a: 'Respuesta clara y concreta, de 2 a 4 frases. Estas preguntas pueden salir directamente en Google.' },
+  { q: '¿Cuánto cuesta?', a: 'Si no puedes dar un precio, explica de qué depende y ofrece una horquilla o una primera llamada gratuita.' },
+  { q: '¿Cómo es el proceso?', a: 'Resume los pasos en una frase cada uno. Reduce la incertidumbre y mejora la conversión.' },
+];
+const latest = (await getPosts()).slice(0, 3);
+---
+<BaseLayout>
+  <ScrollSequence
+    id="inicio"
+    desktop={{ src: '/frames/demo/desktop/{i}.webp', count: 120 }}
+    mobile={{ src: '/frames/demo/mobile/{i}.webp', count: 60 }}
+    poster="/frames/demo/poster.webp"
+    posterAlt="Descripción de lo que se ve en la primera escena"
+    length={450}
+    priority
+  >
+    <div data-from="0" data-to="0.32">
+      <p class="eyebrow">Marca Ejemplo</p>
+      <h1>Titular con la búsqueda principal</h1>
+    </div>
+    <div data-from="0.38" data-to="0.66" data-align="right">
+      <h2 class="h-scene">Segunda idea, corta y potente</h2>
+      <p>Una frase que desarrolla la promesa. Es texto real: Google lo lee y se puede seleccionar.</p>
+    </div>
+    <div data-from="0.72" data-to="1" data-align="center">
+      <h2 class="h-scene">Cierre de la escena</h2>
+      <p><a class="btn" href="#contacto">Llamada a la acción</a></p>
+    </div>
+  </ScrollSequence>
+
+  <section class="section intro" aria-labelledby="propuesta">
+    <div class="wrap intro__grid">
+      <p class="eyebrow" data-reveal>Propuesta</p>
+      <div>
+        <h2 id="propuesta" data-reveal>Qué haces, para quién y por qué tú</h2>
+        <p class="lead" data-reveal>Párrafo de 2–3 frases con las palabras que busca tu cliente. Aquí vive buena parte del SEO de la home.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pillars" aria-labelledby="servicios">
+    <div class="wrap">
+      <h2 id="servicios" class="sr-only">Servicios</h2>
+      <ol class="pillars__list">
+        {['Servicio uno', 'Servicio dos', 'Servicio tres'].map((t, i) => (
+          <li data-reveal>
+            <span class="pillars__n">0{i + 1}</span>
+            <h3>{t}</h3>
+            <p>Descripción breve y concreta. Si un servicio merece posicionar por sí solo, crea su propia página y enlázala desde aquí.</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <FAQ faqs={faqs} />
+
+  {latest.length > 0 && (
+    <section class="section latest" aria-labelledby="ultimos">
+      <div class="wrap">
+        <h2 id="ultimos" data-reveal>Del blog</h2>
+        <ul>
+          {latest.map((p) => (
+            <li data-reveal>
+              <a href={`/blog/${p.id}/`}>
+                <span class="eyebrow">{formatDate(p.data.pubDate)}</span>
+                <span class="t">{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p><a href="/blog/">Ver todos los artículos</a></p>
+      </div>
+    </section>
+  )}
+
+  <Contact />
+</BaseLayout>
+
+<style>
+  .h-scene { font-size: var(--step-3); }
+  .intro__grid { display: grid; gap: var(--space-s); }
+  @media (min-width: 900px) { .intro__grid { grid-template-columns: 1fr 3fr; } }
+  .intro h2 { font-size: var(--step-4); max-width: 18ch; }
+  .pillars { padding-top: 0; }
+  .pillars__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-m); }
+  @media (min-width: 900px) { .pillars__list { grid-template-columns: repeat(3, 1fr); } }
+  .pillars__list li { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  .pillars__n { font-family: var(--font-display); color: var(--accent); font-size: var(--step-1); }
+  .pillars h3 { margin-top: 1rem; }
+  .pillars p { color: var(--ink-soft); }
+  .latest h2 { font-size: var(--step-3); }
+  .latest ul { list-style: none; padding: 0; margin: 0 0 2rem; }
+  .latest li { border-top: 1px solid var(--line); }
+  .latest a { display: grid; gap: 0.3rem; padding: 1.4rem 0; text-decoration: none; }
+  @media (min-width: 800px) { .latest a { grid-template-columns: 1fr 3fr; align-items: baseline; } }
+  .latest .eyebrow { margin: 0; }
+  .latest .t { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.15; }
+</style>

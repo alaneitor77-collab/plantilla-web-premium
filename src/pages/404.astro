@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Página no encontrada" description="Esta página no existe o ha cambiado de dirección." noindex>
+  <section class="nf wrap">
+    <p class="eyebrow">Error 404</p>
+    <h1>Aquí no hay nada</h1>
+    <p class="lead">La página que buscas no existe o ha cambiado de dirección.</p>
+    <p><a class="btn" href="/">Volver al inicio</a></p>
+  </section>
+</BaseLayout>
+<style>.nf { min-height: 80vh; display: grid; align-content: center; padding-block: var(--space-xl); } .nf h1 { font-size: var(--step-4); }</style>

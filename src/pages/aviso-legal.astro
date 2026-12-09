@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+---
+<BaseLayout title="Aviso legal y privacidad" description={`Aviso legal, política de privacidad y cookies de ${site.name}.`}>
+  <section class="legal wrap">
+    <h1>Aviso legal y privacidad</h1>
+    <div class="body">
+      <h2>Titular</h2>
+      <p>[Nombre o razón social] · [NIF] · [Dirección] · {site.contact.email}</p>
+      <h2>Datos personales</h2>
+      <p>Los datos que envías por el formulario se usan solo para responder a tu consulta. Responsable: [titular]. Base legal: tu consentimiento. No se ceden a terceros salvo obligación legal. Puedes ejercer tus derechos de acceso, rectificación y supresión escribiendo a {site.contact.email}.</p>
+      <h2>Cookies</h2>
+      <p>Esta web no usa cookies de seguimiento. Si se añade analítica con cookies, habrá que incorporar un banner de consentimiento.</p>
+      <p><em>Texto orientativo: revísalo con un profesional antes de publicar.</em></p>
+    </div>
+  </section>
+</BaseLayout>
+<style>.legal { padding-block: calc(var(--space-l) + 2rem) var(--space-l); } .legal h1 { font-size: var(--step-4); } .body { max-width: var(--measure); } .body h2 { font-size: var(--step-2); margin-top: 1.5em; } .body p { color: var(--ink-soft); }</style>

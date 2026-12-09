@@ -1,0 +1,38 @@
+---
+/**
+ * Preguntas frecuentes accesibles (details/summary) + Schema FAQPage.
+ * Pasa el mismo array a BaseLayout con faqSchema(faqs) si quieres el marcado
+ * en el <head>; este componente lo incluye en línea para que sea autosuficiente.
+ */
+import { faqSchema, graph } from '../scripts/schema';
+export interface Props { faqs: { q: string; a: string }[]; title?: string; id?: string }
+const { faqs, title = 'Preguntas frecuentes', id = 'faq' } = Astro.props;
+const ld = graph(faqSchema(faqs));
+---
+<section class="faq section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap faq__grid">
+    <h2 id={`${id}-title`} data-reveal>{title}</h2>
+    <div class="faq__list">
+      {faqs.map((f) => (
+        <details data-reveal>
+          <summary><h3>{f.q}</h3></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>
+<style>
+  .faq__grid { display: grid; gap: var(--space-m); }
+  @media (min-width: 900px) { .faq__grid { grid-template-columns: 1fr 1.6fr; } }
+  .faq h2 { font-size: var(--step-3); }
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; list-style: none; padding: 1.4rem 2.5rem 1.4rem 0; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; position: absolute; right: 0; top: 50%; translate: 0 -50%; font-size: var(--step-1); transition: rotate 0.3s var(--ease); }
+  details[open] summary::after { rotate: 45deg; }
+  summary h3 { font-size: var(--step-1); margin: 0; font-family: var(--font-body); font-weight: 450; letter-spacing: 0; line-height: 1.3; }
+  details p { color: var(--ink-soft); max-width: var(--measure); padding-bottom: 1.4rem; margin: 0; }
+</style>

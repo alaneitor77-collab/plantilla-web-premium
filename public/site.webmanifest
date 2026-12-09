@@ -1,0 +1,12 @@
+{
+  "name": "Marca Ejemplo",
+  "short_name": "Marca",
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#0d0d0c",
+  "background_color": "#0d0d0c",
+  "display": "standalone",
+  "start_url": "/"
+}

@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getPosts, type Post } from '../../scripts/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => {
+    // Relacionados: misma categoría o etiquetas compartidas, luego los más recientes
+    const score = (p: Post) =>
+      (p.data.category === post.data.category ? 2 : 0) +
+      p.data.tags.filter((t) => post.data.tags.includes(t)).length;
+    const related = posts
+      .filter((p) => p.id !== post.id)
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 3);
+    return { params: { slug: post.id }, props: { post, related } };
+  });
+}
+const { post, related } = Astro.props;
+const { Content, headings } = await render(post);
+---
+<ArticleLayout post={post} headings={headings} related={related}>
+  <Content />
+</ArticleLayout>

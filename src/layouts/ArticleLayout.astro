@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FAQ from '../components/FAQ.astro';
+import { site } from '../config/site';
+import { abs, articleSchema, breadcrumbSchema } from '../scripts/schema';
+import { formatDate, readingTime, type Post } from '../scripts/blog';
+import { getImage } from 'astro:assets';
+
+export interface Props {
+  post: Post;
+  headings: { depth: number; slug: string; text: string }[];
+  related: Post[];
+}
+const { post, headings, related } = Astro.props;
+const d = post.data;
+const url = abs(`/blog/${post.id}/`);
+const og = d.cover ? (await getImage({ src: d.cover, width: 1200, height: 630, format: 'jpg', fit: 'cover' })).src : site.ogImage;
+const crumbs = [
+  { name: 'Inicio', href: '/' },
+  { name: site.blog.title, href: '/blog/' },
+  { name: d.title, href: `/blog/${post.id}/` },
+];
+const toc = headings.filter((h) => h.depth === 2);
+const minutes = readingTime(post.body);
+---
+<BaseLayout
+  title={d.seoTitle ?? d.title}
+  description={d.description}
+  image={og}
+  imageAlt={d.coverAlt ?? d.title}
+  type="article"
+  publishedTime={d.pubDate}
+  modifiedTime={d.updatedDate}
+  smooth={false}
+  schema={[
+    articleSchema({ title: d.title, description: d.description, url, image: abs(og), datePublished: d.pubDate, dateModified: d.updatedDate, author: d.author }),
+    breadcrumbSchema(crumbs),
+  ]}
+>
+  <article class="article">
+    <header class="article__head wrap">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{d.category}</p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      <p class="article__meta">
+        {d.author && <span>{d.author} · </span>}
+        <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+        {d.updatedDate && <span> · Actualizado <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></span>}
+        <span> · {minutes} min de lectura</span>
+      </p>
+    </header>
+
+    {d.cover && (
+      <figure class="article__cover wrap">
+        <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 960, 1280, 1920]} sizes="(min-width: 1240px) 1240px, 100vw" loading="eager" fetchpriority="high" />
+      </figure>
+    )}
+
+    <div class="article__grid wrap">
+      {toc.length > 2 && (
+        <aside class="article__toc" aria-label="Índice del artículo">
+          <p class="eyebrow">En este artículo</p>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </aside>
+      )}
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+
+    {d.faqs && d.faqs.length > 0 && <FAQ faqs={d.faqs} id="faq-articulo" />}
+
+    <aside class="article__cta wrap" aria-label="Contacto">
+      <h2>¿Hablamos?</h2>
+      <p class="lead">Texto de llamada a la acción del blog: qué consigue el lector si te escribe.</p>
+      <a class="btn" href="/#contacto">Contactar</a>
+    </aside>
+
+    {related.length > 0 && (
+      <nav class="article__related wrap" aria-labelledby="relacionados">
+        <h2 id="relacionados">Sigue leyendo</h2>
+        <ul>
+          {related.map((r) => (
+            <li><a href={`/blog/${r.id}/`}><span class="eyebrow">{r.data.category}</span><span class="t">{r.data.title}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .article { padding-top: calc(var(--space-l) + 2rem); }
+  .article__head { max-width: 980px; }
+  .article__head h1 { font-size: var(--step-4); margin-top: 0.3em; }
+  .article__head :global(.crumbs) { margin-bottom: var(--space-m); }
+  .article__meta { color: var(--muted); font-size: var(--step--1); }
+  .article__cover { margin-block: var(--space-m); }
+  .article__cover :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .article__grid { display: grid; gap: var(--space-m); padding-block: var(--space-m); }
+  @media (min-width: 1000px) {
+    .article__grid { grid-template-columns: 240px minmax(0, 1fr); }
+    .article__toc { position: sticky; top: 6rem; align-self: start; }
+  }
+  .article__toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: var(--step--1); color: var(--ink-soft); }
+  .article__toc a { text-decoration: none; }
+  .article__cta { border-top: 1px solid var(--line); padding-block: var(--space-l); }
+  .article__cta h2 { font-size: var(--step-3); }
+  .article__related { padding-bottom: var(--space-l); }
+  .article__related h2 { font-size: var(--step-2); }
+  .article__related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; background: var(--line); }
+  @media (min-width: 800px) { .article__related ul { grid-template-columns: repeat(3, 1fr); } }
+  .article__related a { display: grid; gap: 0.5rem; padding: 1.5rem; background: var(--bg); text-decoration: none; height: 100%; }
+  .article__related .eyebrow { margin: 0; }
+  .article__related .t { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.2; }
+
+  /* Tipografía editorial del cuerpo */
+  .prose { max-width: var(--measure); font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem); line-height: 1.75; color: #e4dfd4; }
+  .prose :global(h2) { font-size: var(--step-2); margin-top: 2.2em; scroll-margin-top: 6rem; }
+  .prose :global(h3) { font-size: var(--step-1); margin-top: 1.8em; scroll-margin-top: 6rem; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin-block: 0 1.3em; }
+  .prose :global(li) { margin-bottom: 0.4em; }
+  .prose :global(a) { color: var(--accent); }
+  .prose :global(strong) { color: var(--ink); font-weight: 600; }
+  .prose :global(blockquote) { margin: 2em 0; padding-left: 1.4em; border-left: 2px solid var(--accent); font-family: var(--font-display); font-size: var(--step-1); line-height: 1.4; color: var(--ink); }
+  .prose :global(img) { margin-block: 2em; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin-block: 2em; font-size: 0.92em; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: 0.7em 0.9em; border-bottom: 1px solid var(--line); }
+  .prose :global(th) { color: var(--ink); font-weight: 600; }
+  .prose :global(code) { font-size: 0.88em; background: var(--bg-soft); padding: 0.15em 0.35em; border-radius: 3px; }
+  .prose :global(pre) { padding: 1.2em; border-radius: 6px; overflow-x: auto; }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--line); margin-block: 3em; }
+</style>

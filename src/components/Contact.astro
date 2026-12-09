@@ -1,0 +1,48 @@
+---
+/**
+ * Formulario de contacto con Netlify Forms (sin backend). Los envíos llegan al panel
+ * de Netlify → Forms, y desde ahí se activan los avisos por email.
+ */
+import { site } from '../config/site';
+export interface Props { title?: string; text?: string }
+const { title = 'Hablemos', text = 'Cuéntanos qué necesitas y te respondemos en menos de 24 horas.' } = Astro.props;
+const wa = site.contact.whatsapp;
+---
+<section class="contact section" id="contacto" aria-labelledby="contacto-title">
+  <div class="wrap contact__grid">
+    <div data-reveal>
+      <p class="eyebrow">Contacto</p>
+      <h2 id="contacto-title">{title}</h2>
+      <p class="lead">{text}</p>
+      {wa && <p><a class="btn" href={`https://wa.me/${wa}`} rel="noopener" target="_blank">Escribir por WhatsApp</a></p>}
+    </div>
+    <form name="contacto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="empresa-web" data-reveal>
+      <input type="hidden" name="form-name" value="contacto" />
+      <p class="sr-only"><label>No rellenar: <input name="empresa-web" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="field"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" autocomplete="name" required /></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" name="email" autocomplete="email" required /></div>
+      <div class="field"><label for="c-tel">Teléfono <span>(opcional)</span></label><input id="c-tel" type="tel" name="telefono" autocomplete="tel" /></div>
+      <div class="field"><label for="c-msg">Mensaje</label><textarea id="c-msg" name="mensaje" rows="4"></textarea></div>
+      <label class="check"><input type="checkbox" name="privacidad" required /> <span>Acepto la <a href="/aviso-legal/">política de privacidad</a>.</span></label>
+      <button class="btn" type="submit">Enviar</button>
+    </form>
+  </div>
+</section>
+<style>
+  .contact__grid { display: grid; gap: var(--space-m); }
+  @media (min-width: 900px) { .contact__grid { grid-template-columns: 1fr 1fr; } }
+  .contact h2 { font-size: var(--step-4); }
+  form { display: grid; gap: 1.4rem; }
+  .field { display: grid; gap: 0.4rem; }
+  label { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  label span { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  input, textarea {
+    font: inherit; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 1px solid var(--line); padding: 0.7rem 0; border-radius: 0;
+  }
+  input:focus, textarea:focus { outline: none; border-bottom-color: var(--accent); }
+  .check { display: flex; gap: 0.6rem; align-items: center; text-transform: none; letter-spacing: 0; }
+  .check input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .check span { color: var(--ink-soft); }
+  button { background: none; color: var(--ink); cursor: pointer; justify-self: start; }
+</style>

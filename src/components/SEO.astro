@@ -1,0 +1,67 @@
+---
+/**
+ * Todas las etiquetas SEO de una página. Lo usa BaseLayout; no hace falta tocarlo.
+ */
+import { site } from '../config/site';
+import { abs, entitySchema, websiteSchema, graph } from '../scripts/schema';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  /** Ruta canónica (por defecto, la URL actual sin parámetros). */
+  canonical?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  /** Nodos Schema.org extra (FAQ, artículo, migas…). */
+  schema?: Record<string, unknown>[];
+}
+
+const p = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const fullTitle = p.title
+  ? (p.title.includes(site.name) ? p.title : `${p.title}${site.titleSeparator}${site.name}`)
+  : site.defaultTitle;
+const description = p.description ?? site.description;
+const canonical = abs(p.canonical ?? Astro.url.pathname);
+const image = abs(p.image ?? site.ogImage);
+const imageAlt = p.imageAlt ?? site.ogImageAlt;
+// Los deploy previews de Netlify no se indexan nunca
+const isProduction = (process.env.CONTEXT ?? 'production') === 'production';
+const robots = p.noindex || !isProduction
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const ld = graph(entitySchema(), websiteSchema(), ...(p.schema ?? []));
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content={p.type ?? 'website'} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.locale} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+{p.publishedTime && <meta property="article:published_time" content={p.publishedTime.toISOString()} />}
+{p.modifiedTime && <meta property="article:modified_time" content={p.modifiedTime.toISOString()} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+{site.twitter && <meta name="twitter:site" content={site.twitter} />}
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+
+<link rel="alternate" type="application/rss+xml" title={`${site.name} — ${site.blog.title}`} href={abs('/rss.xml')} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+{isHome && <meta name="format-detection" content="telephone=no" />}
+
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

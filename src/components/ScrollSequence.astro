@@ -1,0 +1,244 @@
+---
+/**
+ * Escena cinematográfica: secuencia de fotogramas WebP pintada en <canvas> y controlada por el scroll.
+ *
+ * SEO/rendimiento:
+ *  - El póster es una <img> real: es lo que ve Google, el LCP y quien tiene «reducir movimiento».
+ *  - Los textos van en el slot como HTML real (nunca dentro del vídeo).
+ *  - Carga progresiva «de grueso a fino»: primero 1 de cada 8 fotogramas, luego el resto,
+ *    y solo cuando la escena se acerca a la pantalla (salvo `priority`).
+ *  - Móvil usa su propio set (la mitad de fotogramas y menor resolución).
+ *
+ * Uso:
+ *  <ScrollSequence
+ *    id="intro"
+ *    desktop={{ src: '/frames/intro/desktop/{i}.webp', count: 150 }}
+ *    mobile={{ src: '/frames/intro/mobile/{i}.webp', count: 75 }}
+ *    poster="/frames/intro/poster.webp" posterAlt="Descripción de la escena"
+ *    length={400} priority>
+ *    <div data-from="0" data-to="0.3"><h1>…</h1></div>
+ *    <div data-from="0.4" data-to="0.75"><p>…</p></div>
+ *  </ScrollSequence>
+ */
+export interface FrameSet { src: string; count: number; pad?: number }
+export interface Props {
+  id: string;
+  desktop: FrameSet;
+  mobile?: FrameSet;
+  poster: string;
+  /** Póster vertical para móvil (lo genera scripts/frames.sh). */
+  posterMobile?: string;
+  posterAlt: string;
+  posterWidth?: number;
+  posterHeight?: number;
+  /** Recorrido de scroll en vh (300–600 suele funcionar). */
+  length?: number;
+  /** true en la primera escena: carga inmediata y póster con prioridad alta. */
+  priority?: boolean;
+  /** Oscurecido inferior para legibilidad del texto (0–1). */
+  shade?: number;
+}
+const {
+  id, desktop, mobile, poster, posterMobile, posterAlt,
+  posterWidth = 1920, posterHeight = 1080,
+  length = 400, priority = false, shade = 0.55,
+} = Astro.props;
+const config = JSON.stringify({ desktop, mobile: mobile ?? desktop, priority });
+---
+<section
+  class="seq"
+  id={id}
+  data-seq={config}
+  style={`--seq-length:${length}vh; --seq-shade:${shade}`}
+>
+  <div class="seq__stage">
+    <picture>
+    {posterMobile && <source media="(max-width: 768px)" srcset={posterMobile} />}
+    <img
+      class="seq__poster"
+      src={poster}
+      alt={posterAlt}
+      width={posterWidth}
+      height={posterHeight}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
+    />
+    </picture>
+    <canvas class="seq__canvas" aria-hidden="true"></canvas>
+    <div class="seq__shade" aria-hidden="true"></div>
+    <div class="seq__vignette" aria-hidden="true"></div>
+    <div class="seq__overlays wrap">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .seq { position: relative; height: var(--seq-length); }
+  .seq__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .seq__poster, .seq__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .seq__canvas { opacity: 0; transition: opacity 0.6s ease; }
+  .seq.is-ready .seq__canvas { opacity: 1; }
+  .seq__shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / var(--seq-shade)) 0%, transparent 55%);
+  }
+  .seq__vignette { position: absolute; inset: 0; box-shadow: inset 0 0 22vmax rgb(0 0 0 / 0.55); }
+  .seq__overlays { position: absolute; inset: 0; margin-inline: auto; }
+  .seq__overlays > :global([data-from]) {
+    position: absolute; left: 0; right: 0; bottom: clamp(3rem, 12vh, 9rem);
+    max-width: min(100%, 62rem); opacity: 0; will-change: opacity, transform;
+  }
+  .seq__overlays > :global([data-from] :is(h1, h2)) { max-width: 13ch; }
+  .seq__overlays > :global([data-from][data-align='right'] :is(h1, h2, p)) { margin-left: auto; }
+  .seq__overlays > :global([data-from][data-align='center'] :is(h1, h2, p)) { margin-inline: auto; }
+  .seq__overlays > :global([data-from][data-align='right']) { left: auto; text-align: right; }
+  .seq__overlays > :global([data-from][data-align='center']) { margin-inline: auto; text-align: center; }
+  .seq__overlays > :global([data-from] p) { font-size: var(--step-1); color: var(--ink-soft); max-width: 36ch; }
+
+  /* Sin JS, con «reducir movimiento» o con ahorro de datos: escena estática y textos en flujo normal */
+  :global(html:not(.js)) .seq,
+  .seq.is-static { height: auto; }
+  :global(html:not(.js)) .seq__stage,
+  .seq.is-static .seq__stage { position: relative; height: auto; min-height: 100svh; display: grid; align-items: end; }
+  :global(html:not(.js)) .seq__overlays,
+  .seq.is-static .seq__overlays { position: relative; inset: auto; padding-block: var(--space-xl) var(--space-l); display: grid; gap: var(--space-m); }
+  :global(html:not(.js)) .seq__overlays > :global([data-from]),
+  .seq.is-static .seq__overlays > :global([data-from]) { position: relative; inset: auto; opacity: 1; max-width: 40ch; }
+</style>
+
+<script>
+  import { ScrollTrigger, reducedMotion } from '../scripts/motion';
+
+  type FrameSet = { src: string; count: number; pad?: number };
+  type Cfg = { desktop: FrameSet; mobile: FrameSet; priority: boolean };
+
+  const saveData = () =>
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+  function frameUrl(set: FrameSet, i: number) {
+    return set.src.replace('{i}', String(i + 1).padStart(set.pad ?? 4, '0'));
+  }
+
+  /** Orden de carga de grueso a fino: 0, 8, 16… luego 4, 12… luego 2, 6… y el resto. */
+  function loadOrder(count: number) {
+    const order: number[] = [];
+    const seen = new Set<number>();
+    for (const step of [8, 4, 2, 1]) {
+      for (let i = 0; i < count; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
+    }
+    if (!seen.has(count - 1)) order.push(count - 1);
+    return order;
+  }
+
+  function setup(section: HTMLElement) {
+    const cfg: Cfg = JSON.parse(section.dataset.seq!);
+    if (reducedMotion() || saveData()) { section.classList.add('is-static'); return; }
+
+    const isMobile = matchMedia('(max-width: 768px)').matches;
+    const set = isMobile ? cfg.mobile : cfg.desktop;
+    const canvas = section.querySelector<HTMLCanvasElement>('.seq__canvas')!;
+    const ctx = canvas.getContext('2d', { alpha: false })!;
+    const frames: (HTMLImageElement | null)[] = new Array(set.count).fill(null);
+    const overlays = [...section.querySelectorAll<HTMLElement>('[data-from]')];
+    let target = 0;
+    let drawn = -1;
+    let raf = 0;
+    let started = false;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      drawn = -1;
+      requestDraw();
+    }
+
+    /** Fotograma cargado más cercano al objetivo (para que el scrub funcione desde el primer momento). */
+    function nearestLoaded(i: number) {
+      for (let d = 0; d < set.count; d++) {
+        if (frames[i - d]) return i - d;
+        if (frames[i + d]) return i + d;
+      }
+      return -1;
+    }
+
+    function draw() {
+      raf = 0;
+      const idx = nearestLoaded(target);
+      if (idx < 0 || idx === drawn) return;
+      const img = frames[idx]!;
+      // object-fit: cover
+      const cw = canvas.width, ch = canvas.height;
+      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      drawn = idx;
+    }
+    const requestDraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
+
+    async function load() {
+      if (started) return;
+      started = true;
+      const order = loadOrder(set.count);
+      const concurrency = 6;
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < order.length) {
+          const i = order[cursor++];
+          const img = new Image();
+          img.src = frameUrl(set, i);
+          try { await img.decode(); } catch { continue; }
+          frames[i] = img;
+          if (i === 0) { resize(); section.classList.add('is-ready'); }
+          if (Math.abs(i - target) < 8) requestDraw();
+        }
+      };
+      await Promise.all(Array.from({ length: concurrency }, worker));
+    }
+
+    function updateOverlays(p: number) {
+      for (const el of overlays) {
+        const from = parseFloat(el.dataset.from ?? '0');
+        const to = parseFloat(el.dataset.to ?? '1');
+        const fade = Math.min(0.06, (to - from) / 4);
+        let o = 0;
+        if (p >= from && p <= to) {
+          o = Math.min(1, (p - from) / fade, (to - p) / fade);
+          if (from === 0 && p < fade) o = 1; // el primer texto ya está visible al cargar
+          if (to === 1 && p > 1 - fade) o = 1; // el último se queda
+        }
+        el.style.opacity = String(o);
+        el.style.transform = `translateY(${(1 - o) * 24}px)`;
+      }
+    }
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (st) => {
+        target = Math.min(set.count - 1, Math.round(st.progress * (set.count - 1)));
+        requestDraw();
+        updateOverlays(st.progress);
+      },
+    });
+    updateOverlays(0);
+
+    if (cfg.priority) {
+      // La primera escena carga ya, pero sin competir con el póster (LCP)
+      if (document.readyState === 'complete') load();
+      else addEventListener('load', load, { once: true });
+    } else {
+      const io = new IntersectionObserver((e) => {
+        if (e[0].isIntersecting) { load(); io.disconnect(); }
+      }, { rootMargin: '150% 0px' });
+      io.observe(section);
+    }
+
+    new ResizeObserver(resize).observe(canvas);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-seq]').forEach(setup);
+</script>

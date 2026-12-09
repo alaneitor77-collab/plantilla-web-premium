@@ -1,0 +1,26 @@
+---
+import { site } from '../config/site';
+const year = new Date().getFullYear();
+const socials = Object.entries(site.social).filter(([, url]) => url);
+---
+<footer class="footer">
+  <div class="wrap footer__in">
+    <p class="footer__brand">{site.name}</p>
+    <ul class="footer__links">
+      {site.contact.email && <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
+      {site.contact.phone && <li><a href={`tel:${site.contact.phone}`}>{site.contact.phone}</a></li>}
+      {socials.map(([name, url]) => (
+        <li><a href={url} rel="me noopener" target="_blank">{name}</a></li>
+      ))}
+    </ul>
+    <p class="footer__legal">© {year} {site.name} · <a href="/aviso-legal/">Aviso legal y privacidad</a></p>
+  </div>
+</footer>
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: var(--space-m); color: var(--ink-soft); font-size: var(--step--1); }
+  .footer__in { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 800px) { .footer__in { grid-template-columns: 1fr 2fr 1fr; align-items: baseline; } }
+  .footer__brand { font-family: var(--font-display); font-size: var(--step-1); color: var(--ink); margin: 0; }
+  .footer__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; text-transform: capitalize; }
+  .footer__legal { margin: 0; }
+</style>
