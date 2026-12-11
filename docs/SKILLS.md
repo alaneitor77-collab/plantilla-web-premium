@@ -11,6 +11,16 @@ Las skills son manuales de instrucciones que Claude lee solo cuando la tarea enc
 | `improve-animations` | Mejorar animaciones existentes | «mejora las animaciones de la sección X» |
 | `find-animation-opportunities` | Proponer dónde sí y dónde no animar | «¿qué podría animarse aquí?» |
 | `animation-performance` | Animaciones fluidas (compositor, sin tirones) | «el scroll va a tirones» |
+| `scroll-film` (Moh4696/open-3d-skills, MIT) | Películas con scroll a partir de clips IA: encadenar sin cortes, versión móvil, presupuesto de carga | «monta la escena 2 como scroll-film» |
+| `motion-assets` | Planificar imágenes y vídeos IA (Higgsfield, Kling) con prompts y coste antes de gastar | Se activa al generar assets |
+| `alpha-cutout` | Vídeo con fondo transparente compatible con Safari | «quita el fondo a este clip» |
+| `site-check` | Prueba en Chromium y Safari, móvil/tablet/escritorio, hoja de capturas | «revisa la web en Safari y móvil» |
+| `frame-capture` | Grabar la web a 60 fps en MP4 (demos, redes) | «graba un vídeo del scroll» |
+| `cursor-rig` | Retrato o personaje que sigue al ratón | «que Jordi mire al cursor» |
+| `threejs-scene`, `exploded-view`, `render-reel` | Escenas 3D, despiece de producto con scroll, reels de producto | «hazlo en 3D» |
+| `cro` (coreyhaines31/marketingskills, MIT) | Optimizar conversión de la página | «¿por qué no convierte la landing?» |
+| `copywriting` | Textos de venta | «reescribe el hero» |
+| `seo-audit`, `ai-seo` | Auditoría SEO y visibilidad en buscadores IA (ChatGPT, Perplexity) | «audita el SEO» |
 | `fix-layout-shift` | Quitar saltos de maquetación (CLS) | «la página salta al cargar» |
 
 `impeccable` descarga su motor (un binario) desde las releases de GitHub la primera vez que se usa; queda en caché.
