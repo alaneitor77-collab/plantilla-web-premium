@@ -26,3 +26,17 @@ Las skills son manuales de instrucciones que Claude lee solo cuando la tarea enc
 `impeccable` descarga su motor (un binario) desde las releases de GitHub la primera vez que se usa; queda en caché.
 
 Uso recomendado en cada web: `/impeccable init` al empezar (crea PRODUCT.md), `frontend-design` en el concepto, `choreograph` en el hero, y `/impeccable critique` + `/impeccable audit` antes del QA final.
+
+## Ampliación 360 (11/12/2026)
+
+| Skill | Para qué |
+|---|---|
+| `gsap-core`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-performance`, `gsap-plugins`, `gsap-utils` (greensock/gsap-skills, oficial, MIT) | GSAP y ScrollTrigger bien usados: pin, scrub, matchMedia, reduced-motion, rendimiento |
+| `performance`, `core-web-vitals`, `accessibility`, `best-practices`, `seo`, `web-quality-audit` (addyosmani/web-quality-skills, MIT) | Calidad web según Lighthouse: LCP, INP, CLS, WCAG 2.2, seguridad y SEO técnico |
+| `astro-seo`, `content-seo`, `metadata-check` (jdevalk/skills, Joost de Valk, MIT) | SEO específico de Astro, contenido y metadatos |
+| `jury` (juliobsz/skills, MIT) | Puntúa la web como un jurado de Awwwards con capturas, LCP, CLS, FPS y axe |
+
+### Plugins (se instalan solos al abrir el repo en Claude Code, fijados a una versión)
+- `claude-seo` (AgriciDaniel, MIT): 29 sub-skills de SEO: técnico, schema, imágenes, sitemap, local, contenido E-E-A-T, clusters de palabras clave, plan SEO. Uso: `/seo audit <url>`, `/seo schema`, `/seo plan`.
+- `claude-blog` (AgriciDaniel, MIT): estrategia de blog, briefs, clusters, redacción con fuentes actuales, fact-check, chequeo SEO. Uso: `/blog strategy`, `/blog brief "tema"`, `/blog write`.
+Se configuran en `.claude/settings.json`; Claude Code pide confirmación la primera vez.
