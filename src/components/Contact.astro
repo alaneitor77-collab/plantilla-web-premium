@@ -1,7 +1,8 @@
 ---
 /**
- * Formulario de contacto con Netlify Forms (sin backend). Los envíos llegan al panel
- * de Netlify → Forms, y desde ahí se activan los avisos por email.
+ * Formulario de contacto → functions/api/contacto.js (Cloudflare Pages) → Google Sheets.
+ * Obligatorio: nombre, teléfono y canal. El email solo se exige si eligen que les escriban por email.
+ * Funciona también sin JavaScript.
  */
 import { site } from '../config/site';
 export interface Props { title?: string; text?: string }
@@ -21,11 +22,10 @@ const prefixes = [
       <p class="lead">{text}</p>
       {wa && <p><a class="btn" href={`https://wa.me/${wa}`} rel="noopener" target="_blank">Escribir por WhatsApp</a></p>}
     </div>
-    <form name="contacto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="empresa-web" data-reveal>
-      <input type="hidden" name="form-name" value="contacto" />
+    <form name="contacto" method="POST" action="/api/contacto" data-reveal>
+      <p class="form-error" id="c-error" role="alert" hidden></p>
       <p class="sr-only"><label>No rellenar: <input name="empresa-web" tabindex="-1" autocomplete="off" /></label></p>
       <div class="field"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" autocomplete="name" required /></div>
-      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" name="email" autocomplete="email" required /></div>
       <div class="field">
         <label for="c-tel">Teléfono</label>
         <div class="tel">
@@ -38,9 +38,10 @@ const prefixes = [
       <fieldset class="field chips">
         <legend>¿Cómo prefieres que te contactemos?</legend>
         {['WhatsApp', 'Llamada', 'Email'].map((c) => (
-          <label><input type="radio" name="canal" value={c} checked={c === 'WhatsApp'} /><span>{c}</span></label>
+          <label><input type="radio" name="canal" value={c} checked={c === 'Llamada'} /><span>{c}</span></label>
         ))}
       </fieldset>
+      <div class="field"><label for="c-email">Email <span id="c-email-opt">(opcional)</span></label><input id="c-email" type="email" name="email" autocomplete="email" /></div>
       <div class="field">
         <label for="c-franja">Mejor momento <span>(opcional)</span></label>
         <select id="c-franja" name="franja">
@@ -48,7 +49,7 @@ const prefixes = [
           <option>Mañana</option><option>Mediodía</option><option>Tarde</option>
         </select>
       </div>
-      <div class="field"><label for="c-msg">Mensaje</label><textarea id="c-msg" name="mensaje" rows="4"></textarea></div>
+      <div class="field"><label for="c-msg">Mensaje <span>(opcional)</span></label><textarea id="c-msg" name="mensaje" rows="4"></textarea></div>
       <label class="check"><input type="checkbox" name="privacidad" required /> <span>He leído y acepto la <a href="/privacidad/">política de privacidad</a>.</span></label>
       <input type="hidden" name="referrer" value={Astro.url.pathname} />
       <button class="btn" type="submit">Enviar</button>
@@ -60,7 +61,38 @@ const prefixes = [
     </form>
   </div>
 </section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[name="contacto"]');
+  if (form) {
+    const email = form.querySelector<HTMLInputElement>('#c-email')!;
+    const opt = form.querySelector<HTMLElement>('#c-email-opt')!;
+    const sync = () => {
+      const porEmail = form.querySelector<HTMLInputElement>('[name="canal"]:checked')?.value === 'Email';
+      email.required = porEmail;
+      opt.textContent = porEmail ? '(obligatorio)' : '(opcional)';
+    };
+    form.querySelectorAll('[name="canal"]').forEach((r) => r.addEventListener('change', sync));
+    sync();
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    form.addEventListener('submit', () => { btn.disabled = true; btn.textContent = 'Enviando…'; });
+    // Al volver atrás con el navegador, el botón vuelve a estar activo
+    addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'Enviar'; });
+    // Si el envío falla, la función devuelve aquí con ?error=
+    const error = new URLSearchParams(location.search).get('error');
+    if (error) {
+      const box = form.querySelector<HTMLElement>('#c-error')!;
+      box.textContent = ({
+        datos: 'Revisa el nombre y el teléfono.',
+        email: 'Revisa el email.',
+        privacidad: 'Falta aceptar la política de privacidad.',
+      } as Record<string, string>)[error] ?? 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.';
+      box.hidden = false;
+      history.replaceState(null, '', location.pathname + '#contacto');
+    }
+  }
+</script>
 <style>
+  .form-error { margin: 0; color: #ff9d8f; }
   .contact__grid { display: grid; gap: var(--space-m); }
   @media (min-width: 900px) { .contact__grid { grid-template-columns: 1fr 1fr; } }
   .contact h2 { font-size: var(--step-4); }

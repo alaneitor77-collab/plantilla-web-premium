@@ -24,7 +24,7 @@ Repásala entera antes de dar una web por terminada. Lo que no es código es lo 
 
 ## 4. Medición y contactos
 - [ ] Analítica configurada y probada (visita y evento «Contacto» visibles en el panel).
-- [ ] Avisos de Netlify Forms al email del cliente.
+- [ ] Avisos de cada contacto al email del cliente (`notify` en el Apps Script).
 - [ ] Hoja de contactos y respuesta automática probadas con un envío real.
 - [ ] Search Console y sitemap enviado (ver GUIA-SEO.md).
 
@@ -46,7 +46,7 @@ Repásala entera antes de dar una web por terminada. Lo que no es código es lo 
 - [ ] Probado con «reducir movimiento» activado.
 
 ## 7. Técnica final
-- [ ] `site.url` con el dominio definitivo; redirección 301 del `.netlify.app` activada.
+- [ ] `site.url` con el dominio definitivo; `www` redirige a la raíz con 301 y el `.pages.dev` lleva `noindex`.
 - [ ] Consola limpia en todas las páginas.
 - [ ] Rich Results Test sin errores.
 - [ ] Panel `/admin/` configurado si el cliente va a editar.

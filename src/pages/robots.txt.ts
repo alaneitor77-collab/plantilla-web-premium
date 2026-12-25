@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
+import { isProduction } from '../scripts/env';
 
-/** robots.txt automático. En deploy previews de Netlify bloquea todo para no duplicar contenido. */
+/** robots.txt automático. En las vistas previas bloquea todo para no duplicar contenido. */
 export const GET: APIRoute = ({ site }) => {
-  const isProduction = (process.env.CONTEXT ?? 'production') === 'production';
   const body = isProduction
     ? `User-agent: *\nAllow: /\nDisallow: /gracias/\nDisallow: /admin/\n\nSitemap: ${new URL('sitemap-index.xml', site).href}\n`
     : `User-agent: *\nDisallow: /\n`;

@@ -1,9 +1,10 @@
 node_modules/
 dist/
 .astro/
-.netlify/
 .env
 .env.*
 .DS_Store
 # Fuentes de vídeo pesadas: se guardan fuera del repo
 media-src/
+.dev.vars
+.wrangler/

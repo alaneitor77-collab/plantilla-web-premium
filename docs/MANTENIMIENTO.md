@@ -10,11 +10,11 @@ Servicio recurrente para el cliente. Propuesta de niveles (ajusta precios a tu m
 
 ## Tareas cada mes (≈ 1–2 h)
 - [ ] `npm outdated` → actualizar dependencias menores, `npm run build`, revisar el preview y publicar.
-- [ ] Probar el formulario de contacto de punta a punta (Netlify → hoja → respuesta automática).
+- [ ] Probar el formulario de contacto de punta a punta (web → hoja → respuesta automática).
 - [ ] Copia de seguridad: el repo en GitHub es la copia del código y del contenido. Exportar la hoja de contactos a CSV.
 - [ ] Search Console: errores de indexación, búsquedas nuevas con impresiones.
 - [ ] Lighthouse móvil de la home y de una página interna.
-- [ ] Revisar caducidad del dominio y del certificado (Netlify lo renueva solo).
+- [ ] Revisar caducidad del dominio y del certificado (Cloudflare lo renueva solo).
 - [ ] Publicar los artículos del mes.
 - [ ] Enviar el informe.
 

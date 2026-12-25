@@ -16,7 +16,7 @@ Las skills son manuales de instrucciones que Claude lee solo cuando la tarea enc
 | `alpha-cutout` | Vídeo con fondo transparente compatible con Safari | «quita el fondo a este clip» |
 | `site-check` | Prueba en Chromium y Safari, móvil/tablet/escritorio, hoja de capturas | «revisa la web en Safari y móvil» |
 | `frame-capture` | Grabar la web a 60 fps en MP4 (demos, redes) | «graba un vídeo del scroll» |
-| `cursor-rig` | Retrato o personaje que sigue al ratón | «que Jordi mire al cursor» |
+| `cursor-rig` | Retrato o personaje que sigue al ratón | «que el retrato mire al cursor» |
 | `threejs-scene`, `exploded-view`, `render-reel` | Escenas 3D, despiece de producto con scroll, reels de producto | «hazlo en 3D» |
 | `cro` (coreyhaines31/marketingskills, MIT) | Optimizar conversión de la página | «¿por qué no convierte la landing?» |
 | `copywriting` | Textos de venta | «reescribe el hero» |

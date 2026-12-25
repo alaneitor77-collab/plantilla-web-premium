@@ -2,6 +2,7 @@
  * Movimiento global: Lenis (scroll suave) + GSAP ScrollTrigger sincronizados,
  * y apariciones [data-reveal]. Respeta prefers-reduced-motion.
  */
+import { site } from '../config/site';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -18,7 +19,7 @@ export function initMotion() {
   const reduce = reducedMotion();
   const noSmooth = (window as unknown as { __noSmooth?: boolean }).__noSmooth;
 
-  if (!reduce && !noSmooth) {
+  if (site.features.smoothScroll && !reduce && !noSmooth) {
     lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis?.raf(t * 1000));

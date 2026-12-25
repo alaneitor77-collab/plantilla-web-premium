@@ -3,8 +3,8 @@
  * Todo el SEO (títulos, meta, Open Graph, Schema.org, sitemap, robots, RSS) sale de aquí.
  */
 export const site = {
-  /** Dominio final con https y SIN barra final. Mientras no haya dominio, el de Netlify. */
-  url: 'https://plantilla-web-premium.netlify.app',
+  /** Dominio final con https y SIN barra final. Mientras no haya dominio, el de Cloudflare Pages. */
+  url: 'https://NOMBRE.pages.dev',
   /** Nombre de la marca o persona. */
   name: 'Marca Ejemplo',
   /** Sufijo de los títulos: «Título de la página · Marca Ejemplo». */
@@ -76,7 +76,8 @@ export const site = {
     dpo: '',
     /** Proveedores que tratan datos (encargados del tratamiento). */
     processors: [
-      'Netlify, Inc. (alojamiento web y formularios, EE. UU., con cláusulas contractuales tipo de la UE)',
+      'Cloudflare, Inc. (alojamiento web y envío del formulario, EE. UU.)',
+      'Google Ireland Ltd. (hoja de contactos y correo)',
     ] as string[],
     /** Plazo de conservación de los datos del formulario. */
     retention: 'el tiempo necesario para atender tu consulta y, como máximo, 2 años desde el último contacto',
@@ -100,6 +101,9 @@ export const site = {
     cursor: false,
     /** Botones .btn que se acercan al puntero. */
     magneticButtons: true,
+    /** Scroll suavizado (Lenis). Apagado por defecto: el scroll nativo va igual de bien en Mac, PC y móvil.
+     *  Actívalo solo si la web usa ScrollSequence, y pruébalo con un trackpad de Mac real. */
+    smoothScroll: false as boolean,
   },
   /** Navegación principal */
   nav: [

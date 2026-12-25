@@ -9,9 +9,9 @@
  *  - Cualquier elemento con data-track="Nombre del evento"
  */
 import { site } from '../config/site';
+import { isProduction } from '../scripts/env';
 import CookieBanner from './CookieBanner.astro';
 const a = site.analytics;
-const isProduction = (process.env.CONTEXT ?? 'production') === 'production';
 const active = isProduction && a.provider !== 'none';
 ---
 {active && a.provider === 'plausible' && a.plausible.domain && (

@@ -1,12 +1,13 @@
 # Panel de contenidos (Sveltia CMS) → https://TU-DOMINIO/admin/
-# Cada cambio que guarde el cliente es un commit en GitHub y Netlify publica solo.
+# Cada cambio que guarde el cliente es un commit en GitHub y Cloudflare publica solo.
 # Configuración inicial: docs/CMS.md
 
 backend:
   name: github
-  repo: alaneitor77-collab/NOMBRE-DEL-REPO   # ← cambiar en cada web
+  repo: USUARIO/NOMBRE-DEL-REPO   # ← cambiar en cada web
   branch: main
-  # Inicio de sesión con GitHub a través de Netlify (OAuth). Ver docs/CMS.md.
+  # Inicio de sesión con GitHub (Worker sveltia-cms-auth). Ver docs/CMS.md.
+  base_url: https://sveltia-cms-auth.SUBDOMINIO.workers.dev   # ← cambiar
   commit_messages:
     create: 'Nuevo artículo: {{slug}}'
     update: 'Editar artículo: {{slug}}'
@@ -14,8 +15,8 @@ backend:
     uploadMedia: 'Subir imagen: {{path}}'
     deleteMedia: 'Borrar imagen: {{path}}'
 
-site_url: https://plantilla-web-premium.netlify.app
-display_url: https://plantilla-web-premium.netlify.app
+site_url: https://NOMBRE.pages.dev
+display_url: https://NOMBRE.pages.dev
 app_title: Panel de contenidos
 
 media_folder: src/assets/blog

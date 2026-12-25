@@ -15,7 +15,7 @@ Base para webs y landings de alto nivel: **scroll cinematográfico con canvas**,
    ```
    El script imprime el bloque `<ScrollSequence>` listo para pegar.
 6. **Páginas:** edita `src/pages/index.astro`. Borra la escena demo (`public/frames/demo/`) y el artículo de ejemplo.
-7. **Publicar:** en Netlify, *Add new site → Import from GitHub* → este repo. Lee `netlify.toml` solo. Cada push a `main` publica.
+7. **Publicar:** en Cloudflare, *Workers & Pages → Create → Pages → Import an existing Git repository* → este repo. Build `npm run build`, salida `dist`, rama `main`. Cada push a `main` publica y cada rama tiene su vista previa.
 8. **Dominio:** ver la sección de abajo y la capa 4 de `docs/GUIA-SEO.md`.
 9. **Antes de entregar:** `docs/LANZAMIENTO.md` de principio a fin.
 
@@ -25,7 +25,7 @@ Base para webs y landings de alto nivel: **scroll cinematográfico con canvas**,
 | --- | --- | --- |
 | **Legal RGPD/LSSI** (aviso legal, privacidad, cookies, primera capa en el formulario) | Rellenar `site.legal` | revisar con un profesional |
 | **Analítica** Plausible / Umami (sin cookies) o GA4 (con banner automático) | `site.analytics.provider` | eventos de conversión incluidos |
-| **Contactos** → Google Sheets + respuesta automática + CRM | Variables de entorno en Netlify | `docs/CONTACTOS.md` |
+| **Contactos** → Google Sheets + respuesta automática + CRM | Secretos en Cloudflare Pages | `docs/CONTACTOS.md` |
 | **Microinteracciones** (transiciones entre páginas, cursor, botones magnéticos) | `site.features` | — |
 | **Panel para el cliente** (Sveltia CMS en `/admin/`) | `public/admin/config.yml` | `docs/CMS.md` |
 | **Checklist de lanzamiento** (foto, copy, móvil 4G real…) | — | `docs/LANZAMIENTO.md` |
@@ -34,9 +34,9 @@ Base para webs y landings de alto nivel: **scroll cinematográfico con canvas**,
 ## Blog
 
 ```bash
-npm run nuevo-articulo -- "Cómo invertir en Dubái desde España"
+npm run nuevo-articulo -- "Cómo elegir un buen proveedor"
 ```
-Crea `src/content/blog/como-invertir-en-dubai-desde-espana.md` como borrador. Escribes el texto, cambias `draft: false`, haces push y está publicado con su Schema, OG, migas, índice, relacionados, RSS y sitemap. Las portadas van en `src/assets/blog/`.
+Crea `src/content/blog/como-elegir-un-buen-proveedor.md` como borrador. Escribes el texto, cambias `draft: false`, haces push y está publicado con su Schema, OG, migas, índice, relacionados, RSS y sitemap. Las portadas van en `src/assets/blog/`.
 
 ## Qué hace cada pieza
 
@@ -45,8 +45,10 @@ Crea `src/content/blog/como-invertir-en-dubai-desde-espana.md` como borrador. Es
 | `src/config/site.ts` | Configuración única de marca y SEO |
 | `src/components/SEO.astro` | Meta, OG, Twitter, canonical, robots, JSON-LD |
 | `src/components/ScrollSequence.astro` | Escena de fotogramas en canvas + textos HTML por tramos de scroll |
+| `src/components/HeroFoto.astro` | Portada con foto y acercamiento lento (opción por defecto, sin JS) |
+| `src/components/VideoUnaVez.astro` | Vídeo corto que se reproduce una vez al entrar en pantalla |
 | `src/components/FAQ.astro` | Preguntas frecuentes + Schema FAQPage |
-| `src/components/Contact.astro` | Formulario con Netlify Forms (antispam incluido) |
+| `src/components/Contact.astro` | Formulario → `functions/api/contacto.js` (antispam incluido) |
 | `src/layouts/ArticleLayout.astro` | Plantilla editorial del blog |
 | `src/scripts/motion.ts` | Lenis + ScrollTrigger + apariciones `data-reveal` |
 | `scripts/frames.sh` | Vídeo → WebP escritorio/móvil + pósters |
@@ -78,14 +80,9 @@ Crea `src/content/blog/como-invertir-en-dubai-desde-espana.md` como borrador. Es
 ## Dominio
 
 Recomendado: **Cloudflare Registrar** (precio de coste, renovación sin subidas). Para `.es`, Dinahosting.
-En Netlify: *Domain management → Add domain*. En el DNS del registrador:
-
-- `www`: `CNAME` → `NOMBRE.netlify.app`. **Usa `www` como dominio principal** (Netlify lo recomienda con DNS externo: va por su CDN global).
-- Dominio raíz (`@`): `CNAME` aplanado (Cloudflare lo hace solo) → `apex-loadbalancer.netlify.com`. Si el proveedor no lo permite: registro `A` → `75.2.60.5`.
-- En Cloudflare, nube **gris** (solo DNS) para que Netlify gestione el HTTPS.
-- Referencia: <https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/>
-
-Después: actualiza `site.url`, activa la redirección 301 en `netlify.toml` y da de alta Search Console.
+1. En el proyecto de Pages: *Custom domains → Set up a domain* → raíz y `www`. Si el dominio está en la misma cuenta de Cloudflare, los DNS se crean solos.
+2. `www` → raíz con 301: *Rules → Redirect Rules* del dominio.
+3. Actualiza `site.url` y da de alta Search Console.
 
 ## Comandos
 

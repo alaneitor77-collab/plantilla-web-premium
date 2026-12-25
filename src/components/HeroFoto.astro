@@ -1,0 +1,36 @@
+---
+/**
+ * Portada con foto a pantalla completa y acercamiento lento (solo CSS, sin JS ni canvas).
+ * Es la opción por defecto: se ve igual en todos los dispositivos y la foto es el LCP.
+ * Foto de escritorio de 1920 px (y 2560 para Retina) y otra vertical para móvil, desde /public.
+ *
+ * <HeroFoto src="/img/hero.webp" src2x="/img/hero-2560.webp" srcMobile="/img/hero-m.webp" alt="…">
+ *   <h1>Titular</h1><p class="lead">…</p><a class="btn" href="#contacto">Pide tu llamada</a>
+ * </HeroFoto>
+ */
+export interface Props { src: string; src2x?: string; srcMobile?: string; alt?: string }
+const { src, src2x, srcMobile, alt = '' } = Astro.props;
+---
+<section class="hero-foto">
+  <picture>
+    {srcMobile && <source media="(max-width: 760px)" srcset={srcMobile} />}
+    <img src={src} srcset={src2x ? `${src} 1920w, ${src2x} 2560w` : undefined} sizes="100vw" alt={alt} width="1920" height="1080" fetchpriority="high" />
+  </picture>
+  <div class="hero-foto__copy wrap"><slot /></div>
+</section>
+<style>
+  .hero-foto { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+  .hero-foto picture { position: absolute; inset: 0; z-index: -2; }
+  .hero-foto img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-foto::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.15) 60%, rgb(0 0 0 / 0.4)); }
+  .hero-foto__copy { padding-block: 120px clamp(2.5rem, 7vh, 6rem); }
+  .hero-foto__copy :global(h1) { max-width: 15ch; font-size: min(var(--step-5), 13vh); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-foto img { animation: acercar 18s cubic-bezier(0.15, 0.6, 0.2, 1) both; }
+    .hero-foto__copy > :global(*) { animation: subir 1.1s var(--ease) both; }
+    .hero-foto__copy > :global(:nth-child(2)) { animation-delay: 0.15s; }
+    .hero-foto__copy > :global(:nth-child(n + 3)) { animation-delay: 0.3s; }
+  }
+  @keyframes acercar { from { transform: scale(1.1); } to { transform: none; } }
+  @keyframes subir { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+</style>

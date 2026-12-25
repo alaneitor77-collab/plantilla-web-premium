@@ -2,7 +2,7 @@
 
 Cuatro capas, de más a menos base. La capa 1 viene hecha en la plantilla; las demás se trabajan en cada proyecto.
 
-> **Regla de oro:** sin dominio propio el SEO apenas cuenta. Google casi no posiciona subdominios `*.netlify.app`. Compra el dominio antes de publicar en serio.
+> **Regla de oro:** sin dominio propio el SEO apenas cuenta. Google casi no posiciona subdominios `*.pages.dev`. Compra el dominio antes de publicar en serio.
 
 ---
 
@@ -23,7 +23,7 @@ Cuatro capas, de más a menos base. La capa 1 viene hecha en la plantilla; las d
 | Imágenes del blog a WebP/AVIF con `srcset` | `astro:assets` | ✅ automático |
 | Scroll cinematográfico sin penalizar el LCP | `ScrollSequence.astro` | ✅ póster `<img>` + carga progresiva |
 | Accesibilidad (saltar al contenido, foco, contraste, reduced-motion) | global | ✅ |
-| Caché larga de fotogramas y assets, cabeceras de seguridad | `netlify.toml` | ✅ |
+| Caché larga de fotogramas y assets, cabeceras de seguridad | `public/_headers` | ✅ |
 
 **Al empezar cada web, revisa:**
 - [ ] `site.ts` completo (URL final, nombre, descripción, contacto, redes, tipo de Schema, dirección si es negocio local).
@@ -43,13 +43,13 @@ Cuatro capas, de más a menos base. La capa 1 viene hecha en la plantilla; las d
    - Autocompletado de Google y «Otras preguntas de los usuarios».
    - Google Search Console (cuando haya datos).
    - Google Keyword Planner (gratis con cuenta de Ads) o Ubersuggest / Semrush (freemium).
-2. **Agrupa por intención:** informativa («cómo invertir en…»), comercial («mejor zona para…»), transaccional («asesor inmobiliario en…»), marca.
+2. **Agrupa por intención:** informativa («cómo elegir…»), comercial («mejor zona para…»), transaccional («reformas en…»), marca.
 3. **Una búsqueda principal por página.** Si dos páginas atacan lo mismo, se canibalizan: fusiona.
 4. **Arquitectura:**
    - Home → marca + búsqueda transaccional principal.
    - Una página por servicio, zona o producto que merezca posicionar por sí solo (`src/pages/servicio.astro`).
    - Blog → búsquedas informativas, enlazando a las páginas de servicio.
-5. **URLs cortas y en minúscula**, sin fechas ni palabras vacías: `/blog/impuestos-dubai-residentes-espana/`.
+5. **URLs cortas y en minúscula**, sin fechas ni palabras vacías: `/blog/como-elegir-un-proveedor/`.
 6. **Enlaces internos:** cada página nueva recibe al menos 2 enlaces desde otras.
 
 Plantilla de mapa de palabras clave (cópiala a una hoja de cálculo):
@@ -84,14 +84,14 @@ Plantilla de mapa de palabras clave (cópiala a una hoja de cálculo):
 
 Depende del cliente y del tiempo, no del código.
 
-- [ ] **Dominio propio** conectado y versión única (redirección 301 de `*.netlify.app` y de `www`/sin `www`; ver `netlify.toml`).
+- [ ] **Dominio propio** conectado y versión única (`www` → raíz con 301; `*.pages.dev` con `noindex`).
 - [ ] **Google Search Console:** verificar por DNS (registro TXT), enviar `sitemap-index.xml`, revisar «Páginas» y «Rendimiento» cada mes.
 - [ ] **Bing Webmaster Tools:** importar desde Search Console (2 minutos).
 - [ ] **Perfil de Empresa en Google** (si hay negocio físico o zona de servicio): mismo nombre, teléfono y web que en `site.ts`.
 - [ ] **Reseñas:** pedirlas a clientes reales de forma sistemática.
 - [ ] **Enlaces:** perfiles en directorios del sector, entrevistas, colaboraciones, medios locales, podcasts. Calidad > cantidad. Nunca comprar enlaces.
 - [ ] **Redes coherentes:** todas enlazan a la web y aparecen en `site.social` (alimenta el `sameAs` del Schema).
-- [ ] **Analítica respetuosa:** Netlify Analytics, Plausible o Umami (sin cookies, sin banner). Con GA4 hace falta banner de consentimiento.
+- [ ] **Analítica respetuosa:** Plausible o Umami (sin cookies, sin banner). Con GA4 hace falta banner de consentimiento.
 
 ---
 

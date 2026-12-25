@@ -1,0 +1,36 @@
+---
+/**
+ * Vídeo corto (3–6 s) que se reproduce UNA vez al entrar en pantalla y se queda en el último fotograma.
+ * El vídeo no se descarga hasta que se ve. Con «reducir movimiento», ahorro de datos o sin JS queda la imagen final.
+ * Exportar: ffmpeg -i in.mp4 -an -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart out.mp4 (objetivo < 1 MB)
+ */
+export interface Props { src: string; srcMobile?: string; inicio: string; final: string; alt: string }
+const { src, srcMobile, inicio, final, alt } = Astro.props;
+---
+<figure class="video-una" data-video-una>
+  <img src={final} alt={alt} width="1920" height="1080" loading="lazy" />
+  <video muted playsinline preload="none" aria-hidden="true" data-src={src} data-src-m={srcMobile ?? src} data-inicio={inicio}></video>
+</figure>
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ahorro = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!reduce && !ahorro && 'IntersectionObserver' in window) {
+    document.querySelectorAll<HTMLElement>('[data-video-una]').forEach((fig) => {
+      const v = fig.querySelector('video')!;
+      v.poster = v.dataset.inicio!;
+      new IntersectionObserver((en, o) => {
+        if (!en[0].isIntersecting) return;
+        o.disconnect();
+        v.src = matchMedia('(max-width: 760px)').matches ? v.dataset.srcM! : v.dataset.src!;
+        v.play().then(() => fig.classList.add('is-playing')).catch(() => {});
+      }, { threshold: 0.55 }).observe(fig);
+    });
+  }
+</script>
+<style>
+  .video-una { position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; }
+  .video-una img, .video-una video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video-una video { opacity: 0; transition: opacity 0.6s; }
+  .video-una:global(.is-playing) video { opacity: 1; }
+  @media (max-width: 760px) { .video-una { aspect-ratio: 4 / 5; } }
+</style>

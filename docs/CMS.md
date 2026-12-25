@@ -1,8 +1,8 @@
 # Panel de contenidos para el cliente
 
-El cliente entra en `https://SU-DOMINIO/admin/`, escribe o edita artículos con un editor visual, sube imágenes y pulsa **Publicar**. Cada cambio es un commit en GitHub y Netlify publica solo en 1–2 minutos. Sin base de datos ni cuotas.
+El cliente entra en `https://SU-DOMINIO/admin/`, escribe o edita artículos con un editor visual, sube imágenes y pulsa **Publicar**. Cada cambio es un commit en GitHub y Cloudflare publica solo en 1–2 minutos. Sin base de datos ni cuotas.
 
-Usamos **Sveltia CMS** (compatible con Decap, más rápido y mantenido). Decap con Git Gateway está obsoleto en Netlify desde 2025, así que conectamos directamente con GitHub.
+Usamos **Sveltia CMS** (compatible con Decap, más rápido y mantenido). Decap con Git Gateway está obsoleto, así que conectamos directamente con GitHub.
 
 ## Configuración (una vez por web, 10 minutos)
 
@@ -10,9 +10,9 @@ Usamos **Sveltia CMS** (compatible con Decap, más rápido y mantenido). Decap c
 2. **App OAuth de GitHub** (una sola vez para todas las webs, o una por cliente):
    GitHub → Settings → Developer settings → OAuth Apps → *New OAuth App*
    - Homepage URL: `https://SU-DOMINIO`
-   - Authorization callback URL: `https://api.netlify.com/auth/done`
+   - Authorization callback URL: `https://sveltia-cms-auth.SUBDOMINIO.workers.dev/callback`
    - Copia el *Client ID* y genera un *Client secret*.
-3. **Netlify** → el sitio → *Project configuration → Access & security → OAuth* → *Install provider* → GitHub → pega ID y secreto.
+3. **Worker de acceso** (una vez para todas las webs): despliega [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) en Cloudflare, añade `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` y `ALLOWED_DOMAINS` (los dominios de las webs) y pon su URL en `base_url` de `config.yml`.
 4. **Acceso del cliente:** crea o pide su cuenta de GitHub (gratis) y añádela al repo como colaborador con permiso *Write* (repo → Settings → Collaborators).
 5. Entra en `/admin/`, pulsa *Iniciar sesión con GitHub* y prueba a crear un borrador.
 

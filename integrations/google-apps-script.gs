@@ -6,7 +6,7 @@
  * 3. Implementar → Nueva implementación → Tipo «Aplicación web»
  *    · Ejecutar como: Yo   · Quién tiene acceso: Cualquier usuario
  *    Autoriza los permisos y copia la URL.
- * 4. En Netlify: SHEETS_WEBHOOK_URL = esa URL, SHEETS_SECRET = el mismo valor que CONFIG.secret.
+ * 4. En Cloudflare Pages (Settings → Variables and Secrets): SHEETS_WEBHOOK_URL = esa URL, SHEETS_SECRET = el mismo valor que CONFIG.secret.
  * 5. Haz un envío de prueba desde la web.
  */
 const CONFIG = {
@@ -17,7 +17,7 @@ const CONFIG = {
   fromName: 'Marca Ejemplo',
   replyTo: 'hola@ejemplo.com',
   subject: 'Hemos recibido tu mensaje',
-  // Aviso interno (además del email de Netlify). Vacío para desactivar.
+  // Aviso interno por cada contacto (email del cliente). Vacío para desactivar.
   notify: '',
 };
 
@@ -28,10 +28,10 @@ function doPost(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(CONFIG.sheetName) || ss.insertSheet(CONFIG.sheetName);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Fecha', 'Nombre', 'Email', 'Teléfono', 'Canal preferido', 'Mejor momento', 'Mensaje', 'Formulario', 'Página', 'Estado']);
+    sheet.appendRow(['Fecha', 'Nombre', 'Email', 'Teléfono', 'Canal preferido', 'Mejor momento', 'Mensaje', 'Formulario', 'Página', 'Estado', 'ID']);
     sheet.setFrozenRows(1);
   }
-  sheet.appendRow([new Date(data.fecha || Date.now()), data.nombre, data.email, data.telefono, data.canal, data.franja, data.mensaje, data.form, data.pagina, 'Nuevo']);
+  sheet.appendRow([new Date(data.fecha || Date.now()), data.nombre, data.email, "'" + (data.telefono || ''), data.canal, data.franja, data.mensaje, data.form, data.pagina, 'Nuevo', data.id]);
 
   const nombre = String(data.nombre || '').split(' ')[0];
   const via = { WhatsApp: 'por WhatsApp', Llamada: 'por teléfono', Email: 'por email' }[data.canal] || '';
@@ -52,8 +52,13 @@ function doPost(e) {
     });
   }
   if (CONFIG.notify) {
-    MailApp.sendEmail(CONFIG.notify, 'Nuevo contacto: ' + data.nombre,
-      [data.nombre, data.email, data.telefono, '', data.mensaje, '', ss.getUrl()].join('\n'));
+    MailApp.sendEmail({
+      to: CONFIG.notify,
+      subject: 'Nuevo contacto: ' + data.nombre,
+      replyTo: data.email || CONFIG.replyTo,
+      body: [data.nombre, data.telefono, data.email, 'Prefiere: ' + data.canal + ' ' + (data.franja || ''), '', data.mensaje, '',
+        'WhatsApp: https://wa.me/' + String(data.telefono || '').replace(/\D/g, ''), ss.getUrl()].join('\n'),
+    });
   }
   return json({ ok: true });
 }

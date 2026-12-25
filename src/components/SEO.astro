@@ -3,6 +3,7 @@
  * Todas las etiquetas SEO de una página. Lo usa BaseLayout; no hace falta tocarlo.
  */
 import { site } from '../config/site';
+import { isProduction } from '../scripts/env';
 import { abs, entitySchema, websiteSchema, graph } from '../scripts/schema';
 
 export interface Props {
@@ -29,8 +30,7 @@ const description = p.description ?? site.description;
 const canonical = abs(p.canonical ?? Astro.url.pathname);
 const image = abs(p.image ?? site.ogImage);
 const imageAlt = p.imageAlt ?? site.ogImageAlt;
-// Los deploy previews de Netlify no se indexan nunca
-const isProduction = (process.env.CONTEXT ?? 'production') === 'production';
+// Las vistas previas no se indexan nunca (src/scripts/env.ts)
 const robots = p.noindex || !isProduction
   ? 'noindex, nofollow'
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
